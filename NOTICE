@@ -1,0 +1,12 @@
+MLQC playground
+Copyright 2026 Timothy Heightman
+
+The idea of this site, and the definitions of its six two-dimensional data sets, follow the
+TensorFlow Playground (https://github.com/tensorflow/playground), Copyright 2016 Google Inc.,
+licensed under the Apache License, Version 2.0. No code from that project is included: the
+engine and the interface here are written from scratch in Rust.
+
+The text face in web/fonts/ and dist/fonts/ is Domine, Copyright 2020 The Domine Project Authors
+(https://github.com/googlefonts/domine), unchanged apart from compression to WOFF2, redistributed
+under the SIL Open Font License, Version 1.1 (fonts/OFL.txt). The numbers are set in IBM Plex
+Mono, which the pages load from Google Fonts and do not include.

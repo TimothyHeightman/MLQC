@@ -1,0 +1,7 @@
+# The site is compiled with WebAssembly SIMD: the compiler may then do two f64 operations in one
+# instruction where the order of the arithmetic allows it. Results are bit for bit what they were
+# (no floating-point operation is reordered); measured in the page it is 1.10 to 1.21 times faster
+# (README, Speed). Every browser has supported it since 2023 (Chrome 91, Firefox 89, Safari 16.4).
+# Native builds and the tests are not affected.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

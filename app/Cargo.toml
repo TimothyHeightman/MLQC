@@ -1,0 +1,24 @@
+[package]
+name = "mlqc-app"
+description = "The MLQC playground's interface: Rust compiled to WebAssembly, drawing to the page through web-sys."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "mlqc_app"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+mlqc-engine = { path = "../engine" }
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+
+[dependencies.web-sys]
+version = "0.3"
+features = [
+  "AddEventListenerOptions", "CanvasRenderingContext2d", "CssStyleDeclaration", "Document", "DomRect", "DomTokenList",
+  "Element", "Event", "EventTarget", "History", "HtmlCanvasElement", "HtmlElement", "HtmlInputElement",
+  "HtmlSelectElement", "ImageData", "Location", "MouseEvent", "Node", "Performance", "PointerEvent", "WheelEvent", "Window",
+  "console",
+]

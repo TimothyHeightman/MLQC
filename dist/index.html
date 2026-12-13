@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLQC playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="plane">
+<!-- The page is a shell: every control, number and drawing is produced by the Rust application
+     (app/src) compiled to WebAssembly. -->
+<div class="wrap">
+  <header>
+    <div class="head-row"><h1>MLQC playground</h1><div class="minis" id="tools"></div></div>
+    <p class="note" id="lede"></p>
+  </header>
+  <section class="print-only" id="report"></section>
+  <nav id="lectures" aria-label="Lecture"></nav>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="stack">
+      <div class="panel">
+        <h2>Network</h2>
+        <div class="plot" id="net-plot"><canvas id="net" class="net"></canvas><div class="tip" id="net-tip" hidden></div></div>
+        <p class="hint" id="net-hint"></p>
+      </div>
+      <div class="panel" id="objective" hidden>
+        <h2>Loss function</h2>
+        <div class="card"><div id="objective-eq"></div><div id="objective-values"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Loss against epoch</h2><div id="loss-key" class="key"></div></div>
+        <div class="plot" id="loss-plot"><canvas id="loss" class="loss"></canvas><div class="tip" id="loss-tip" hidden></div></div>
+        <p class="hint" id="loss-hint"></p>
+        <div id="runs"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <div class="panel-head"><h2 id="out-title">Output</h2><div id="out-controls"></div></div>
+        <div class="plot" id="out-plot"><canvas id="out" class="out"></canvas><div class="tip" id="out-tip" hidden></div></div>
+        <div id="out-legend"></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="panel" id="inspector"></div>
+    </div>
+  </div>
+  <footer id="foot"></footer>
+</div>
+<noscript>This page needs JavaScript and WebAssembly.</noscript>
+<script type="module">
+  import init from "./mlqc_app.js";
+  // The plots write their labels on a canvas, and a canvas does not redraw when a typeface
+  // arrives late: wait for the text face (a file in fonts/), then start.
+  await Promise.all(["400", "500", "600"].map((w) => document.fonts.load(w + ' 12px "Domine"'))).catch(() => {});
+  init().catch((e) => {
+    document.getElementById("lede").textContent =
+      "The application did not start: " + e + ". Serve this folder over HTTP (./run.sh); it cannot be opened as a file.";
+  });
+</script>
+</body>
+</html>

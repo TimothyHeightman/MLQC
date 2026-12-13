@@ -1,0 +1,9 @@
+[package]
+name = "mlqc-engine"
+description = "Numerics of the MLQC playground: data, dense networks, backpropagation, training. No dependencies."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "mlqc_engine"
