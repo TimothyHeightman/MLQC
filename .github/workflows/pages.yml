@@ -1,0 +1,31 @@
+# Publish the built site (dist/) at https://timothyheightman.github.io/MLQC/ on every push that
+# changes it. Nothing is built here: what goes online is the dist/ in the repository, the same
+# files ./run.sh serves on a student's machine. Runs in the public repository only.
+name: site
+on:
+  push:
+    branches: [main]
+    paths: ["dist/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: github.repository == 'TimothyHeightman/MLQC'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5

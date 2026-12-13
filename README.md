@@ -5,7 +5,10 @@ that train in your browser, one page per topic of the lectures.
 
 ## Launch
 
-You need **Python 3** and a web browser. Nothing else: no Rust, no Node, no install step.
+Open **<https://timothyheightman.github.io/MLQC/>** in a web browser. There is nothing to install.
+
+To run the site on your own machine instead (it then works without a connection), you need
+**Python 3** and a web browser. Nothing else: no Rust, no Node, no install step.
 
 1. Get the code: `git clone https://github.com/TimothyHeightman/MLQC.git`, or use
    *Code → Download ZIP* on GitHub and unzip it.
