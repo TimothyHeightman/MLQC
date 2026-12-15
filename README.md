@@ -45,4 +45,5 @@ Only needed if you change the Rust code; the compiled site is in `dist/`.
 The idea and the two-dimensional data sets follow the
 [TensorFlow Playground](https://playground.tensorflow.org)
 ([source](https://github.com/tensorflow/playground)).
+The digits are the MNIST database of LeCun, Cortes and Burges.
 The text is set in Domine (SIL Open Font License). See `NOTICE`.

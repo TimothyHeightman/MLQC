@@ -41,6 +41,13 @@ pub fn set_html(id: &str, html: &str) {
 
 /// Forget what an element was last given: its contents were changed by the user (a slider
 /// moved, a menu chosen), so the next `set_html` must write even if the text is the same.
+/// Whether a slider, a number field or a menu inside element `id` has the focus: rewriting the
+/// element now would take it from under the student's hand.
+pub fn busy(id: &str) -> bool {
+    let (Some(host), Some(active)) = (by_id(id), document().active_element()) else { return false };
+    matches!(active.tag_name().as_str(), "INPUT" | "SELECT") && host.contains(Some(&active))
+}
+
 pub fn forget(id: &str) {
     // The control panel is written in three parts (`ui::show_controls`): forget them with it.
     if id == "controls" {

@@ -19,6 +19,6 @@ version = "0.3"
 features = [
   "AddEventListenerOptions", "CanvasRenderingContext2d", "CssStyleDeclaration", "Document", "DomRect", "DomTokenList",
   "Element", "Event", "EventTarget", "History", "HtmlCanvasElement", "HtmlElement", "HtmlInputElement",
-  "HtmlSelectElement", "ImageData", "Location", "MouseEvent", "Node", "Performance", "PointerEvent", "WheelEvent", "Window",
+  "HtmlSelectElement", "ImageData", "Location", "MouseEvent", "Node", "Performance", "PointerEvent", "TextMetrics", "WheelEvent", "Window",
   "console",
 ]

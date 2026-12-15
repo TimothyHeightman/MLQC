@@ -115,9 +115,9 @@ dd { margin: 0; font-family: var(--mono); font-size: 12.5px; overflow-wrap: anyw
 footer { font-size: 12px; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
 
 .head-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
-/* The pages: equal columns, each name and its line centred. The 1px gaps show the line colour
+/* The pages: one row of equal columns, as many as there are pages, each name and its line centred. The 1px gaps show the line colour
    underneath, so the dividers stay right when the row wraps on a narrow screen. */
-.pages { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 1px; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--line); }
+.pages { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--line); }
 .pages a { display: grid; align-content: center; justify-items: center; text-align: center; padding: 7px 10px; color: var(--fg2); background: var(--surface); text-decoration: none; font-weight: 600; }
 .pages a small { font-weight: 400; font-size: 11.5px; color: var(--muted); }
 .pages a[aria-current="page"] { background: var(--fg); color: var(--bg); }
@@ -142,8 +142,9 @@ canvas.four { aspect-ratio: 1 / 0.235; cursor: default; }
 .main.halves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 980px) { .main.halves { grid-template-columns: minmax(0, 1fr); } }
 canvas.gnet { aspect-ratio: 1 / 0.85; cursor: default; }
-@media (max-width: 1240px) { .pages { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .pages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* A row of six pages or more is broken into rows of five on a screen narrower than the page. */
+@media (max-width: 1240px) { .pages:has(> a:nth-child(6)) { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .pages, .pages:has(> a:nth-child(6)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 canvas.rbm-trace { aspect-ratio: 1 / 0.26; cursor: default; }
 @media (max-width: 760px) { canvas.rbm-trace { aspect-ratio: 1 / 0.34; } }
 canvas.arch { aspect-ratio: 1 / 0.46; cursor: default; }

@@ -6,6 +6,10 @@ TensorFlow Playground (https://github.com/tensorflow/playground), Copyright 2016
 licensed under the Apache License, Version 2.0. No code from that project is included: the
 engine and the interface here are written from scratch in Rust.
 
+The handwritten digits in dist/data/ are the MNIST database of Y. LeCun, C. Cortes and
+C. J. C. Burges (http://yann.lecun.com/exdb/mnist/), unchanged, redistributed under the Creative
+Commons Attribution-Share Alike 3.0 licence.
+
 The text face in web/fonts/ and dist/fonts/ is Domine, Copyright 2020 The Domine Project Authors
 (https://github.com/googlefonts/domine), unchanged apart from compression to WOFF2, redistributed
 under the SIL Open Font License, Version 1.1 (fonts/OFL.txt). The numbers are set in IBM Plex

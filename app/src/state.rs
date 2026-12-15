@@ -6,7 +6,7 @@ use crate::stop::{StopSetting, Stopped};
 use mlqc_engine::{Activation, Config, Dataset, Feature, Init, Net, Optimiser, Penalty, DOMAIN};
 
 /// The lectures the Plane page has tabs for.
-pub const LECTURES: u8 = 2;
+pub const LECTURES: u8 = 3;
 pub const MAX_LAYERS: usize = 5;
 /// Loss curves that can be kept beside the current run for comparison.
 pub const MAX_SAVED: usize = 5;
@@ -435,6 +435,29 @@ mod tests {
     }
 
     #[test]
+    fn skip_connections_in_the_address() {
+        // Pairs, counted from 1; only pairs of equal width survive.
+        let (cfg, _) = from_hash("#lecture=3&skip=1-3,2-3,1-2&net=4,5,4");
+        assert_eq!(cfg.skips, vec![(0, 2)]);
+        // The order of the keys does not matter.
+        let (cfg, _) = from_hash("#lecture=3&net=4,4,4&skip=3-1,1-3,2-3,9-9,x");
+        assert_eq!(cfg.skips, vec![(0, 2), (1, 2)]);
+        // An address from before pairs existed: "1" meant every pair of neighbours.
+        let (cfg, _) = from_hash("#lecture=3&skip=1&net=4,4,2,2");
+        assert_eq!(cfg.skips, vec![(0, 1), (2, 3)]);
+        // Changing a width drops the connections it breaks.
+        let (mut cfg, mut ui) = from_hash("#lecture=3&net=4,4,4&skip=1-2,2-3");
+        cfg.hidden[1] = 7;
+        sanitise(&mut cfg, &mut ui);
+        assert!(cfg.skips.is_empty());
+        let mut skips = vec![(0, 1)];
+        toggle_skip(&mut skips, "0-2");
+        toggle_skip(&mut skips, "0-1");
+        toggle_skip(&mut skips, "junk");
+        assert_eq!(skips, vec![(0, 2)]);
+    }
+
+    #[test]
     fn nonsense_in_the_link_is_ignored() {
         let (cfg, ui) = from_hash("#lecture=99&noise=abc&net=0,500&batch=0&lr=-1&in=&junk");
         assert_eq!(ui.lecture, LECTURES);
@@ -447,6 +470,18 @@ mod tests {
 
     /// Stress: thousands of links built from valid keys with hostile values, truncated at random.
     /// Whatever the link, the result must be a configuration the engine accepts and can train.
+    #[test]
+    fn early_stopping_belongs_to_lecture_three() {
+        let (cfg, ui) = from_hash("#lecture=3&stop=off&stopwin=500&stoptol=0.05");
+        assert_eq!((ui.stop.on, ui.stop.window, ui.stop.tolerance, ui.early_stop()), (false, 500, 0.05, None));
+        assert_eq!(from_hash(&to_hash(&cfg, &ui)), (cfg, ui));
+        let (cfg, ui) = from_hash("#lecture=3");
+        assert_eq!(ui.early_stop(), Some(mlqc_engine::EarlyStop { window: STOP_WINDOW, tolerance: 0.01 }));
+        assert!(!to_hash(&cfg, &ui).contains("stop"));
+        // Before lecture 3 there is no validation loss to watch: no rule, and nothing kept from the address.
+        let (_, ui) = from_hash("#lecture=2&stop=off&stopwin=500");
+        assert_eq!((ui.early_stop(), ui.stop), (None, StopSetting::new(STOP_WINDOW)));
+    }
 
     #[test]
     fn hostile_links_always_give_a_trainable_configuration() {

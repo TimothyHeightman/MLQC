@@ -19,7 +19,7 @@ pub struct StopSetting {
     /// The window this page starts with: only another one is written into the address.
     usual: usize,
     /// Whether the page starts with early stopping on. It does wherever the watched loss falls
-    /// and then flattens; the Generative page starts with it off (see `StopSetting::starting_off`).
+    /// and then flattens.
     usual_on: bool,
 }
 
@@ -64,6 +64,13 @@ impl StopSetting {
             "stoptol" => self.tolerance = value.parse().unwrap_or(self.tolerance),
             _ => {}
         }
+    }
+
+    pub fn read_hash(&mut self, hash: &str) {
+        for (key, value) in hash.trim_start_matches('#').split('&').filter_map(|pair| pair.split_once('=')) {
+            self.read(key, value);
+        }
+        self.sanitise();
     }
 
     /// A click or a menu choice. Returns whether it was one of this setting's.
@@ -125,3 +132,31 @@ fn percent(fraction: f64) -> String {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_address_round_trips_and_hostile_values_are_tamed() {
+        let mut s = StopSetting::new(10);
+        assert!(s.hash_parts().is_empty(), "the usual setting adds nothing to the address");
+        assert!(s.act("stop", "off") && s.act("stopwin", "200") && s.act("stoptol", "0.005") && !s.act("lr", "1"));
+        let hash = format!("#lecture=3&{}", s.hash_parts().join("&"));
+        let mut back = StopSetting::new(10);
+        back.read_hash(&hash);
+        assert_eq!(back, s);
+        for junk in ["stop=&stopwin=-1&stoptol=NaN", "stopwin=99999999999999999999&stoptol=1e999", "stopwin=é&stoptol=-3&stop=on", "stoptol=inf&stopwin=0", "stop=off&stop=on&stopwin=7"] {
+            let mut t = StopSetting::new(200);
+            t.read_hash(junk);
+            assert!(WINDOWS.contains(&t.window) && TOLERANCES.contains(&t.tolerance), "{junk}: {t:?}");
+            let mut again = StopSetting::new(200);
+            again.read_hash(&t.hash_parts().join("&"));
+            assert_eq!(again, t, "{junk}");
+        }
+        // The note names what was found, also when the loss rose.
+        let on = StopSetting::new(10);
+        assert!(on.controls(Some((23, 0.004)), "test").contains("came only 0.40% under"));
+        assert!(on.controls(Some((23, -0.02)), "validation").contains("stayed 2.00% above"));
+        assert!(on.controls(None, "test").contains("stopwin") && !s.controls(None, "test").contains("stopwin"));
+    }
+}

@@ -20,6 +20,7 @@ mkdir -p dist
 wasm-bindgen --target web --no-typescript --out-dir dist --out-name mlqc_app \
   target/wasm32-unknown-unknown/release/mlqc_app.wasm
 cp web/index.html web/style.css dist/
+cp web/digits.html web/conv.html web/ising.html dist/
 mkdir -p dist/fonts
 cp web/fonts/* dist/fonts/
 ls -l dist

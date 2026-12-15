@@ -244,6 +244,13 @@ if __name__ == "__main__":
     args = ap.parse_args()
     # The cases of this file: every case but the early-stopping curves, which are not a network.
     every = [p for p in sorted(FIXTURES.glob("case_*.txt")) if not p.name.startswith("case_stop_")]
+    # The cases of the later files (digits, convolution, Ising, ...) have their own readers.
+    later = (
+        "case_digits_",
+        "case_cnn_",
+        "case_ising_",
+    )
+    every = [p for p in every if not p.name.startswith(later)]
     paths = every if args.all else [FIXTURES / f"case_{args.case}.txt"]
     for path in paths:
         case = read_case(path)

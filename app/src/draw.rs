@@ -31,6 +31,8 @@ pub struct Theme {
     pos_rgb: [f64; 3],
     neg_rgb: [f64; 3],
     mid_rgb: [f64; 3],
+    fg_rgb: [f64; 3],
+    surface_rgb: [f64; 3],
 }
 
 fn hex_rgb(hex: &str, fallback: [f64; 3]) -> [f64; 3] {
@@ -59,6 +61,8 @@ impl Theme {
         let (pos, neg, mid) = (var("--pos", "#2a78d6"), var("--neg", "#eb6834"), var("--mid", "#eff0f2"));
         let (fg, surface) = (var("--fg", "#0b0b0b"), var("--surface", "#fcfcfb"));
         Theme {
+            fg_rgb: hex_rgb(&fg, [11.0, 11.0, 11.0]),
+            surface_rgb: hex_rgb(&surface, [252.0, 252.0, 251.0]),
             pos_rgb: hex_rgb(&pos, [42.0, 120.0, 214.0]),
             neg_rgb: hex_rgb(&neg, [235.0, 104.0, 52.0]),
             mid_rgb: hex_rgb(&mid, [239.0, 240.0, 242.0]),
@@ -82,6 +86,13 @@ impl Theme {
         let end = if v >= 0.0 { self.pos_rgb } else { self.neg_rgb };
         let t = v.abs();
         let mix = |i: usize| (self.mid_rgb[i] + (end[i] - self.mid_rgb[i]) * t).round() as u8;
+        [mix(0), mix(1), mix(2)]
+    }
+
+    /// Ink on paper: 0 is the panel's surface, 1 the text colour. Used for the digit images.
+    pub fn ink(&self, v: f64) -> [u8; 3] {
+        let t = if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 };
+        let mix = |i: usize| (self.surface_rgb[i] + (self.fg_rgb[i] - self.surface_rgb[i]) * t).round() as u8;
         [mix(0), mix(1), mix(2)]
     }
 

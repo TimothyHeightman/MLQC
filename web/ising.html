@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLQC playground · Ising</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="ising">
+<!-- The page is a shell: every control, number and drawing is produced by the Rust application
+     (app/src/digits, with ising.rs) compiled to WebAssembly. -->
+<div class="wrap">
+  <header>
+    <div class="head-row"><h1>MLQC playground</h1><div class="minis" id="tools"></div></div>
+    <div class="pages" role="navigation" aria-label="Page">
+      <a id="page-plane" href="index.html" title="Points in two dimensions">Plane<small>Lectures 1–3</small></a>
+      <a id="page-digits" href="digits.html#lecture=2" title="Handwritten digits">MNIST<small>Lectures 2–3</small></a>
+      <a id="page-conv" href="conv.html#lecture=3" title="A sliding window over the digits">Convolution<small>Lecture 3</small></a>
+      <a id="page-ising" href="ising.html" aria-current="page" title="A phase transition, the lecture's case study">Ising<small>Lecture 3</small></a>
+    </div>
+    <p class="note" id="lede"></p>
+  </header>
+  <section class="print-only" id="report"></section>
+  <nav id="lectures" aria-label="Lecture"></nav>
+  <div class="controls" id="controls"></div>
+  <div class="panel">
+    <h2>Forward pass of one configuration</h2>
+    <div class="plot"><canvas id="trace" class="trace layers"></canvas><div class="tip" id="trace-tip" hidden></div></div>
+    <p class="hint">Left to right: the lattice (a spin up is drawn in ink, a spin down is left blank), what each layer makes of it, and the two outputs. The configuration is the one in the panel "Configuration" below: a test configuration picked from the grid, or the live lattice. With the convolutional network, press or drag on the lattice to move the window, hover a cell to see the patch it depends on, and click a stack to bring its next map to the front.</p>
+  </div>
+  <div class="main">
+    <div class="stack">
+      <div class="panel">
+        <div class="panel-head"><h2>Confidence against temperature</h2><div id="scan-key" class="key"></div></div>
+        <div class="plot"><canvas id="scan" class="scan"></canvas><div class="tip" id="scan-tip" hidden></div></div>
+        <p class="hint">How sure the network is of its answer (the probability of the phase it chose), averaged at each temperature over configurations from 8 chains it never trained on; the grey band is one standard error across those chains. It cannot fall below 50%. Shaded: the temperatures it was trained on; drag an edge of the shading to change them. The dot marks the lowest confidence, the estimate of the critical temperature; the dashed vertical line is the exact value for an infinite lattice. "P(disordered)" plots the mean probability of the disordered phase instead: where it reaches one half is a second estimate. Kept runs stay on the confidence chart in their colours.</p>
+      </div>
+      <div class="panel" id="objective">
+        <h2>Loss function</h2>
+        <div class="card"><div id="objective-eq"></div><div id="objective-values"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Loss against epoch</h2><div id="loss-key" class="key"></div></div>
+        <div class="plot"><canvas id="loss" class="loss"></canvas><div class="tip" id="loss-tip" hidden></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Accuracy against epoch</h2><div id="acc-key" class="key"></div></div>
+        <div class="plot"><canvas id="acc" class="loss"></canvas><div class="tip" id="acc-tip" hidden></div></div>
+        <p class="hint">Loss and accuracy are measured outside the band only, where a configuration has a label. Both charts: hover for the numbers at an epoch; drag a box to crop the view to it; scroll to zoom along the epochs; Reset view or a double-click shows everything again.</p>
+        <div id="runs"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <div class="panel-head"><h2>Configuration</h2><div id="pad-controls"></div></div>
+        <div class="predict"><div class="plot padbox"><canvas id="pad" class="pad"></canvas></div><div id="readout"></div></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="panel">
+        <h2>Magnetisation against temperature</h2>
+        <div class="plot"><canvas id="mag" class="scan"></canvas><div class="tip" id="mag-tip" hidden></div></div>
+        <p class="hint">Dots: the mean of |m| over the sampled configurations at each temperature (m is the mean spin), with one standard error across 16 chains. Line: Onsager's exact result for an infinite lattice. On a finite lattice the drop is smeared, which is why the critical temperature is not simply read off here.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Test configurations</h2><div id="grid-controls"></div></div>
+        <div class="plot"><canvas id="grid" class="grid"></canvas><div class="tip" id="grid-tip" hidden></div></div>
+        <p class="hint">Configurations outside the band from two chains the network does not train on, each with its temperature. A misread one is framed in orange. Click one to trace it.</p>
+      </div>
+    </div>
+  </div>
+  <footer id="foot"></footer>
+</div>
+<noscript>This page needs JavaScript and WebAssembly.</noscript>
+<script type="module">
+  import init from "./mlqc_app.js";
+  // The plots write their labels on a canvas, and a canvas does not redraw when a typeface
+  // arrives late: wait for the text face (a file in fonts/), then start.
+  await Promise.all(["400", "500", "600"].map((w) => document.fonts.load(w + ' 12px "Domine"'))).catch(() => {});
+  init().catch((e) => {
+    document.getElementById("lede").textContent =
+      "The application did not start: " + e + ". Serve this folder over HTTP (./run.sh); it cannot be opened as a file.";
+  });
+</script>
+</body>
+</html>

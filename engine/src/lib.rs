@@ -15,7 +15,13 @@ pub mod net;
 pub mod rng;
 pub mod stop;
 pub mod train;
+pub mod cnn;
+pub mod digits;
+pub mod ising;
 
+pub use cnn::{Block, Cnn, CnnConfig, CnnTrainer, Pool};
+pub use digits::{Digits, DigitsConfig, DigitsTrainer, Encoding, Output};
+pub use ising::{IsingData, IsingSpec, IsingTrainer};
 pub use data::{Dataset, Feature, Point, DOMAIN};
 pub use net::{softmax_rows, Activation, Cache, Grads, Init, Layer, Loss, LrSchedule, Net, OptState, Optimiser, Penalty};
 pub use rng::Rng;

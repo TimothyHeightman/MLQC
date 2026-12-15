@@ -14,6 +14,7 @@ mod plane;
 mod state;
 mod stop;
 mod ui;
+mod digits;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -49,6 +50,8 @@ pub(crate) trait Page {
     fn before_print(&mut self);
     /// The page's canvases, each with whether the wheel zooms it (and so must not scroll the page).
     fn canvases(&self) -> &'static [(&'static str, bool)];
+    /// A file asked for with `fetch_bytes` has arrived, or failed to.
+    fn data_arrived(&mut self, _name: &str, _bytes: Result<Vec<u8>, String>) {}
 }
 
 thread_local! {
@@ -64,6 +67,29 @@ pub(crate) fn with_page(f: impl FnOnce(&mut dyn Page)) {
             }
         }
     });
+}
+
+/// Fetch a file served beside the page and hand its bytes to the page under `name`.
+pub(crate) fn fetch_bytes(name: &'static str, url: &str) {
+    let fail = |why: String| with_page(|p| p.data_arrived(name, Err(why)));
+    let on_error = Closure::once(move |e: JsValue| fail(format!("{e:?}")));
+    let on_response = Closure::once(move |resp: JsValue| {
+        let ok = js_sys::Reflect::get(&resp, &"ok".into()).ok().and_then(|v| v.as_bool()).unwrap_or(false);
+        let buffer = js_sys::Reflect::get(&resp, &"arrayBuffer".into()).ok().and_then(|f| f.dyn_into::<js_sys::Function>().ok()).and_then(|f| f.call0(&resp).ok());
+        let Some(promise) = buffer.filter(|_| ok).and_then(|p| p.dyn_into::<js_sys::Promise>().ok()) else {
+            let status = js_sys::Reflect::get(&resp, &"status".into()).ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
+            return with_page(|p| p.data_arrived(name, Err(format!("the server answered {status}"))));
+        };
+        let on_bytes = Closure::once(move |buf: JsValue| {
+            let bytes = js_sys::Uint8Array::new(&buf).to_vec();
+            with_page(|p| p.data_arrived(name, Ok(bytes)));
+        });
+        let _ = promise.then(&on_bytes);
+        on_bytes.forget();
+    });
+    let _ = dom::window().fetch_with_str(url).then(&on_response).catch(&on_error);
+    on_response.forget();
+    on_error.forget();
 }
 
 pub(crate) fn signed(v: f64) -> String {
@@ -250,6 +276,9 @@ pub fn start() {
     let hash = dom::window().location().hash().unwrap_or_default();
     let which = dom::document().body().and_then(|b| b.get_attribute("data-page")).unwrap_or_default();
     let page: Box<dyn Page> = match which.as_str() {
+        "digits" => Box::new(digits::App::new(digits::Kind::Dense, &hash)),
+        "conv" => Box::new(digits::App::new(digits::Kind::Conv, &hash)),
+        "ising" => Box::new(digits::App::new(digits::Kind::Ising, &hash)),
         _ => {
             let (cfg, ui) = state::from_hash(&hash);
             Box::new(plane::App::new(cfg, ui))

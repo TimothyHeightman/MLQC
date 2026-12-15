@@ -583,6 +583,9 @@ impl App {
         // The switch between the pages keeps the lecture.
         let pages = [
             ("page-plane", "index.html", 1),
+            ("page-digits", "digits.html", 2),
+            ("page-conv", "conv.html", 3),
+            ("page-ising", "ising.html", 3),
         ];
         for (id, file, first) in pages {
             if let Some(link) = dom::by_id(id) {
